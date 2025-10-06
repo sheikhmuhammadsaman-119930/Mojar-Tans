@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>মজার অনুবাদ 😂</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .translator-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+        .text-areas {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .textarea-wrapper {
+            width: 50%;
+        }
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #dcdfe6;
+            font-size: 16px;
+            resize: none;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .language-selectors {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #dcdfe6;
+            background-color: #fff;
+            cursor: pointer;
+        }
+        #swap-btn {
+            padding: 10px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 24px;
+            color: #007bff;
+            transition: transform 0.3s;
+        }
+        #swap-btn:hover {
+            transform: rotate(180deg);
+        }
+        #translate-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 8px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #translate-btn:hover {
+            background-color: #0056b3;
+        }
+        #output-text {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="translator-container">
+        <h1>মজার অনুবাদ 😂</h1>
+
+        <div class="text-areas">
+            <div class="textarea-wrapper">
+                <textarea id="input-text" placeholder="এখানে টেক্সট লিখুন..."></textarea>
+            </div>
+            <div class="textarea-wrapper">
+                <textarea id="output-text" placeholder="অনুবাদ এখানে দেখা যাবে..." readonly></textarea>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="language-selectors">
+                <select id="from-lang"></select>
+                <button id="swap-btn" title="Swap languages">&#8646;</button>
+                <select id="to-lang"></select>
+            </div>
+        </div>
+
+        <button id="translate-btn">অনুবাদ করুন</button>
+    </div>
+
+    <script>
+        const fromLang = document.getElementById('from-lang');
+        const toLang = document.getElementById('to-lang');
+        const inputText = document.getElementById('input-text');
+        const outputText = document.getElementById('output-text');
+        const translateBtn = document.getElementById('translate-btn');
+        const swapBtn = document.getElementById('swap-btn');
+
+        const languages = {
+            "auto": "Auto Detect", "af": "Afrikaans", "sq": "Albanian", "am": "Amharic", "ar": "Arabic", "hy": "Armenian",
+            "az": "Azerbaijani", "eu": "Basque", "be": "Belarusian", "bn": "Bengali", "bs": "Bosnian", "bg": "Bulgarian",
+            "ca": "Catalan", "ceb": "Cebuano", "ny": "Chichewa", "zh-cn": "Chinese (Simplified)", "zh-tw": "Chinese (Traditional)",
+            "co": "Corsican", "hr": "Croatian", "cs": "Czech", "da": "Danish", "nl": "Dutch", "en": "English", "eo": "Esperanto",
+            "et": "Estonian", "tl": "Filipino", "fi": "Finnish", "fr": "French", "fy": "Frisian", "gl": "Galician",
+            "ka": "Georgian", "de": "German", "el": "Greek", "gu": "Gujarati", "ht": "Haitian Creole", "ha": "Hausa",
+            "haw": "Hawaiian", "iw": "Hebrew", "he": "Hebrew", "hi": "Hindi", "hmn": "Hmong", "hu": "Hungarian",
+            "is": "Icelandic", "ig": "Igbo", "id": "Indonesian", "ga": "Irish", "it": "Italian", "ja": "Japanese",
+            "jw": "Javanese", "kn": "Kannada", "kk": "Kazakh", "km": "Khmer", "rw": "Kinyarwanda", "ko": "Korean",
+            "ku": "Kurdish (Kurmanji)", "ky": "Kyrgyz", "lo": "Lao", "la": "Latin", "lv": "Latvian", "lt": "Lithuanian",
+            "lb": "Luxembourgish", "mk": "Macedonian", "mg": "Malagasy", "ms": "Malay", "ml": "Malayalam", "mt": "Maltese",
+            "mi": "Maori", "mr": "Marathi", "mn": "Mongolian", "my": "Myanmar (Burmese)", "ne": "Nepali", "no": "Norwegian",
+            "or": "Odia (Oriya)", "ps": "Pashto", "fa": "Persian", "pl": "Polish", "pt": "Portuguese", "pa": "Punjabi",
+            "ro": "Romanian", "ru": "Russian", "sm": "Samoan", "gd": "Scots Gaelic", "sr": "Serbian", "st": "Sesotho",
+            "sn": "Shona", "sd": "Sindhi", "si": "Sinhala", "sk": "Slovak", "sl": "Slovenian", "so": "Somali",
+            "es": "Spanish", "su": "Sundanese", "sw": "Swahili", "sv": "Swedish", "tg": "Tajik", "ta": "Tamil",
+            "tt": "Tatar", "te": "Telugu", "th": "Thai", "tr": "Turkish", "tk": "Turkmen", "uk": "Ukrainian",
+            "ur": "Urdu", "ug": "Uyghur", "uz": "Uzbek", "vi": "Vietnamese", "cy": "Welsh", "xh": "Xhosa", "yi": "Yiddish",
+            "yo": "Yoruba", "zu": "Zulu"
+        };
+
+        function populateLanguageDropdowns() {
+            for (const code in languages) {
+                const option1 = document.createElement('option');
+                option1.value = code;
+                option1.textContent = languages[code];
+                fromLang.appendChild(option1);
+
+                if (code !== "auto") {
+                    const option2 = document.createElement('option');
+                    option2.value = code;
+                    option2.textContent = languages[code];
+                    toLang.appendChild(option2);
+                }
+            }
+            fromLang.value = 'en';
+            toLang.value = 'bn';
+        }
+
+        function translateText() {
+            const text = inputText.value.trim();
+            const sourceLang = fromLang.value;
+            const targetLang = toLang.value;
+
+            if (text === '') {
+                outputText.value = '';
+                return;
+            }
+
+            outputText.value = 'অনুবাদ করা হচ্ছে...';
+            const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceLang}|${targetLang}`;
+
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.responseData) {
+                        outputText.value = data.responseData.translatedText;
+                    } else {
+                        outputText.value = 'দুঃখিত, অনুবাদ করা সম্ভব হয়নি।';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    outputText.value = 'একটি ত্রুটি ঘটেছে। অনুগ্রহ করে আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন।';
+                });
+        }
+
+        function swapLanguages() {
+            if (fromLang.value === 'auto') return;
+
+            const tempLang = fromLang.value;
+            fromLang.value = toLang.value;
+            toLang.value = tempLang;
+        }
+
+        translateBtn.addEventListener('click', translateText);
+        swapBtn.addEventListener('click', swapLanguages);
+        document.addEventListener('DOMContentLoaded', populateLanguageDropdowns);
+    </script>
+
+</body>
+</html>
